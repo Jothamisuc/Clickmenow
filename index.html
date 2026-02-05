@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Joo ma</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Styles */
+        body {
+            background-color: #fce4ec; /* Baby Pink Background */
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            overflow: hidden; 
+            color: #880e4f; /* Dark Pink Text */
+        }
+
+        /* Container for all content to keep it centered */
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+        }
+
+        /* Input Styling */
+        input {
+            padding: 15px;
+            border: 2px solid #f8bbd0;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.7);
+            outline: none;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            color: #880e4f;
+            text-align: center;
+            width: 200px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #ec407a;
+            box-shadow: 0 0 10px rgba(236, 64, 122, 0.2);
+        }
+
+        /* Button Styling */
+        button {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            transition: all 0.2s ease; /* Smooth transition for the jump */
+            margin: 0 10px;
+        }
+
+        .btn-primary {
+            background-color: #ec407a;
+            color: white;
+            box-shadow: 0 4px 15px rgba(236, 64, 122, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: #d81b60;
+            transform: translateY(-2px);
+        }
+
+        /* The moving No button */
+        #no-btn {
+            background-color: #fff;
+            color: #ec407a;
+            border: 2px solid #ec407a;
+            /* Important: We ensure it has relative positioning context */
+            position: relative; 
+        }
+
+        /* Corner Heart Decorations */
+        .corner-heart {
+            position: fixed;
+            font-size: 2rem;
+            color: #ec407a;
+            opacity: 0.6;
+            pointer-events: none; 
+        }
+
+        .top-left { top: 20px; left: 20px; }
+        .top-right { top: 20px; right: 20px; }
+        .bottom-left { bottom: 20px; left: 20px; }
+        .bottom-right { bottom: 20px; right: 20px; }
+
+        /* Animation for fading in */
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="corner-heart top-left">♡</div>
+    <div class="corner-heart top-right">♡</div>
+    <div class="corner-heart bottom-left">♡</div>
+    <div class="corner-heart bottom-right">♡</div>
+
+    <div id="login-screen" class="container fade-in">
+        <h1>Enter Code</h1>
+        <input type="text" id="passcode" placeholder="Who is this for?">
+        <br><br>
+        <button class="btn-primary" onclick="checkCode()">Enter</button>
+        <p id="error-msg" style="color: red; font-size: 0.9rem; margin-top: 10px; display: none;">Incorrect code, try again.</p>
+    </div>
+
+    <div id="question-screen" class="container hidden">
+        <h1>Will you be my valentine Joo ma ?</h1>
+        <div style="margin-top: 30px; position: relative;">
+            <button class="btn-primary" onclick="acceptProposal()">Yes</button>
+            <button id="no-btn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+        </div>
+    </div>
+
+    <div id="success-screen" class="container hidden">
+        <h1>Thank you! ♡</h1>
+        <p style="font-size: 1.5rem;">I knew you would say yes!</p>
+    </div>
+
+    <script>
+        function checkCode() {
+            const input = document.getElementById('passcode').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (input === "Joo ma") {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('question-screen').classList.remove('hidden');
+                document.getElementById('question-screen').classList.add('fade-in');
+            } else {
+                errorMsg.style.display = 'block';
+                const inputField = document.getElementById('passcode');
+                inputField.style.borderColor = "red";
+                setTimeout(() => {
+                    inputField.style.borderColor = "#f8bbd0";
+                }, 500);
+            }
+        }
+
+        // UPDATED LOGIC: Moves button near the original spot
+        function moveButton() {
+            const btn = document.getElementById('no-btn');
+            
+            // We create a random offset between -150px and 150px
+            // Math.random() gives 0 to 1. 
+            // Minus 0.5 gives -0.5 to 0.5. 
+            // Multiply by 300 gives -150 to 150.
+            const randomX = (Math.random() - 0.5) * 300; 
+            const randomY = (Math.random() - 0.5) * 300;
+
+            // Apply the transformation
+            btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        function acceptProposal() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('success-screen').classList.remove('hidden');
+            document.getElementById('success-screen').classList.add('fade-in');
+            createHeartConfetti();
+        }
+
+        function createHeartConfetti() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '♡';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-5vh';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                heart.style.color = '#ec407a';
+                heart.style.opacity = '0.5';
+                heart.style.animation = 'fall 3s linear';
+                document.body.appendChild(heart);
+                setTimeout(() => {
+                    heart.remove();
+                }, 3000);
+            }, 100);
+        }
+
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fall {
+                to { transform: translateY(105vh); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
